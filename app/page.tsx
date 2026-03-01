@@ -1,10 +1,7 @@
-import { docs, meta } from "@/.source";
-import { loader } from "fumadocs-core/source";
-import { createMDXSource } from "fumadocs-mdx";
-import { Suspense } from "react";
 import { BlogCard } from "@/components/blog-card";
 import { TagFilter } from "@/components/tag-filter";
 import { FlickeringGrid } from "@/components/magicui/flickering-grid";
+import { blogSource } from "@/lib/blog-source";
 
 interface BlogData {
   title: string;
@@ -22,11 +19,6 @@ interface BlogPage {
   url: string;
   data: BlogData;
 }
-
-const blogSource = loader({
-  baseUrl: "/blog",
-  source: createMDXSource(docs, meta),
-});
 
 const formatDate = (date: Date): string => {
   return date.toLocaleDateString("en-US", {
@@ -108,30 +100,28 @@ export default async function HomePage({
       </div>
 
       <div className="max-w-7xl mx-auto w-full px-6 lg:px-0">
-        <Suspense fallback={<div>Loading articles...</div>}>
-          <div
-            className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 relative overflow-hidden border-x border-border ${
-              filteredBlogs.length < 4 ? "border-b" : "border-b-0"
-            }`}
-          >
-            {filteredBlogs.map((blog) => {
-              const date = new Date(blog.data.date);
-              const formattedDate = formatDate(date);
+        <div
+          className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 relative overflow-hidden border-x border-border ${
+            filteredBlogs.length < 4 ? "border-b" : "border-b-0"
+          }`}
+        >
+          {filteredBlogs.map((blog) => {
+            const date = new Date(blog.data.date);
+            const formattedDate = formatDate(date);
 
-              return (
-                <BlogCard
-                  key={blog.url}
-                  url={blog.url}
-                  title={blog.data.title}
-                  description={blog.data.description}
-                  date={formattedDate}
-                  thumbnail={blog.data.thumbnail}
-                  showRightBorder={filteredBlogs.length < 3}
-                />
-              );
-            })}
-          </div>
-        </Suspense>
+            return (
+              <BlogCard
+                key={blog.url}
+                url={blog.url}
+                title={blog.data.title}
+                description={blog.data.description}
+                date={formattedDate}
+                thumbnail={blog.data.thumbnail}
+                showRightBorder={filteredBlogs.length < 3}
+              />
+            );
+          })}
+        </div>
       </div>
     </div>
   );
